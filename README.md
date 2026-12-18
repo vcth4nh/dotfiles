@@ -9,6 +9,7 @@ My macOS and Linux config, managed with [chezmoi](https://www.chezmoi.io/).
 | `~/.claude/settings.json` | `.chezmoitemplates/claude/` | only the keys listed there |
 | `~/.codex/config.toml` | `.chezmoitemplates/codex/` | only the keys listed there |
 | `~/.gemini/antigravity-cli/settings.json` | `.chezmoitemplates/agy/` | only the keys listed there |
+| `~/.gemini/antigravity-cli/title.sh` | `dot_gemini/antigravity-cli/executable_title.sh` | whole file |
 | `~/.config/kitty/` | `dot_config/kitty/` | whole files, macOS only |
 | `~/.ssh/config` | `private_dot_ssh/private_config.tmpl` | whole file, macOS + Linux/Windows with the key |
 | `~/.ssh/config.d/hosts` | `private_dot_ssh/private_config.d/encrypted_private_hosts.age` | whole file, encrypted, macOS + Linux/Windows with the key |
@@ -53,7 +54,18 @@ Each app stores machine-local state in its settings file. For Codex, that includ
 - Nothing is removed unless a template explicitly unsets it. For Claude Code and Codex, an entry deleted from the repo or set only by the profile a machine switched away from stays on that machine until you delete it there. Antigravity CLI strips keys that match its system defaults when it normalizes `settings.json` at startup, so `.chezmoitemplates/agy/` uses `null` to unset a key back to `agy`'s default—keeping profile switches clean without fighting startup normalization.
 - When the owned entries already match, the file is left byte-for-byte as it is. When one differs, the file is rewritten with its keys sorted.
 - To change an owned entry, edit it in `.chezmoitemplates/` and run `chezmoi apply`. A change to it made from inside Claude, Codex or `agy` is reverted at the next apply, and `chezmoi re-add` doesn't work on these three files.
-- The Claude Code and Codex base files register the `vct-public` plugin marketplace ([vct-claude-marketplace](https://github.com/vcth4nh/vct-claude-marketplace)). Claude Code refreshes it on its own (`autoUpdate`). Codex has no automatic refresh for a configured marketplace: after the first apply, run `codex plugin marketplace upgrade` to fetch it (until then `codex plugin list` reports it as missing), and run the same command to pull later updates.
+- With `jq` installed, the [agy terminal title](https://antigravity.google/docs/cli/title/) shows the agent state and workspace folder, for example `🏃 working | dotfiles`. Without `jq`, it shows `agy` and the folder.
+
+### Plugins
+
+Claude Code and Codex register [agents-plugin-marketplace](https://github.com/vcth4nh/agents-plugin-marketplace) as `vct-public`. Claude Code refreshes it automatically. Run `codex plugin marketplace upgrade vct-public` after the first apply and whenever you want updates. Until the first fetch, `codex plugin list` reports the marketplace as missing.
+
+[Antigravity CLI](https://antigravity.google/docs/marketplace/) 1.6.0 has no command to register a custom marketplace. Install the plugins you want directly from GitHub on each machine.
+
+```sh
+agy plugin install https://github.com/vcth4nh/agents-plugin-marketplace/tree/main/plugins/anti-slop
+agy plugin install https://github.com/vcth4nh/agents-plugin-marketplace/tree/main/plugins/public-hygiene
+```
 
 ## kitty and ssh
 

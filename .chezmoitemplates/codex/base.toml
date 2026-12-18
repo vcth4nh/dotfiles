@@ -9,7 +9,7 @@ default_wait_timeout_ms = 1_800_000
 
 [marketplaces.vct-public]
 source_type = "git"
-source = "https://github.com/vcth4nh/vct-claude-marketplace.git"
+source = "https://github.com/vcth4nh/agents-plugin-marketplace.git"
 
 [tui]
 screen_reader_detection_done = true

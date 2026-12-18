@@ -3,6 +3,10 @@
   "notifications": true,
   "showFeedbackSurvey": false,
   "showTips": false,
+  "title": {
+    "type": "command",
+    "command": "~/.gemini/antigravity-cli/title.sh"
+  },
   "usageIndicators": [
     "context",
     "quota",
