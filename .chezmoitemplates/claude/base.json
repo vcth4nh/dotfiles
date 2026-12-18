@@ -14,10 +14,10 @@
     ]
   },
   "extraKnownMarketplaces": {
-    "vct-public": {
+    "vct-agent-plugins": {
       "source": {
         "source": "git",
-        "url": "https://github.com/vcth4nh/agents-plugin-marketplace.git"
+        "url": "https://github.com/vcth4nh/agent-plugin-marketplace.git"
       },
       "autoUpdate": true
     }

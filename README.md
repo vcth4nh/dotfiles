@@ -58,13 +58,13 @@ Each app stores machine-local state in its settings file. For Codex, that includ
 
 ### Plugins
 
-Claude Code and Codex register [agents-plugin-marketplace](https://github.com/vcth4nh/agents-plugin-marketplace) as `vct-public`. Claude Code refreshes it automatically. Run `codex plugin marketplace upgrade vct-public` after the first apply and whenever you want updates. Until the first fetch, `codex plugin list` reports the marketplace as missing.
+Claude Code and Codex register [agent-plugin-marketplace](https://github.com/vcth4nh/agent-plugin-marketplace) as `vct-agent-plugins`. Claude Code refreshes it automatically. Run `codex plugin marketplace upgrade vct-agent-plugins` after the first apply and whenever you want updates. Until the first fetch, `codex plugin list` reports the marketplace as missing.
 
 [Antigravity CLI](https://antigravity.google/docs/marketplace/) 1.6.0 has no command to register a custom marketplace. Install the plugins you want directly from GitHub on each machine.
 
 ```sh
-agy plugin install https://github.com/vcth4nh/agents-plugin-marketplace/tree/main/plugins/anti-slop
-agy plugin install https://github.com/vcth4nh/agents-plugin-marketplace/tree/main/plugins/public-hygiene
+agy plugin install https://github.com/vcth4nh/agent-plugin-marketplace/tree/main/plugins/anti-slop
+agy plugin install https://github.com/vcth4nh/agent-plugin-marketplace/tree/main/plugins/public-hygiene
 ```
 
 ## kitty and ssh
