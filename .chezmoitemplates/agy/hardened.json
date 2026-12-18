@@ -1,0 +1,7 @@
+{
+  "agentMode": null,
+  "allowNonWorkspaceAccess": null,
+  "artifactReviewPolicy": null,
+  "enableTerminalSandbox": true,
+  "toolPermission": "proceed-in-sandbox"
+}

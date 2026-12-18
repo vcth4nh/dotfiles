@@ -8,6 +8,7 @@ My macOS and Linux config, managed with [chezmoi](https://www.chezmoi.io/).
 | `~/.config/ccstatusline/settings.json` | `dot_config/ccstatusline/settings.json` | whole file |
 | `~/.claude/settings.json` | `.chezmoitemplates/claude/` | only the keys listed there |
 | `~/.codex/config.toml` | `.chezmoitemplates/codex/` | only the keys listed there |
+| `~/.gemini/antigravity-cli/settings.json` | `.chezmoitemplates/agy/` | only the keys listed there |
 | `~/.config/kitty/` | `dot_config/kitty/` | whole files, macOS only |
 | `~/.ssh/config` | `private_dot_ssh/private_config.tmpl` | whole file, macOS + Linux/Windows with the key |
 | `~/.ssh/config.d/hosts` | `private_dot_ssh/private_config.d/encrypted_private_hosts.age` | whole file, encrypted, macOS + Linux/Windows with the key |
@@ -21,7 +22,7 @@ chezmoi init --apply vcth4nh
 
 Without mise: `sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply vcth4nh`
 
-`chezmoi init` asks which [profile](#profiles) this machine gets for Claude Code and for Codex. To skip the questions, add `--promptChoice "Claude Code profile=bypass" --promptChoice "Codex profile=bypass"` (or `=hardened`). To switch later, run `chezmoi init --prompt` (the current answers are the defaults), then `chezmoi apply`.
+`chezmoi init` asks which [profile](#profiles) this machine gets for Claude Code, Codex and Antigravity CLI (`agy`). To skip the questions, add `--promptChoice "Claude Code profile=bypass" --promptChoice "Codex profile=bypass" --promptChoice "Antigravity CLI profile=bypass"` (or `=hardened`). To switch later, run `chezmoi init --prompt` (the current answers are the defaults), then `chezmoi apply`.
 
 tmux.conf is tested on tmux 3.4 (Ubuntu 24.04), 3.5a (Debian 13) and 3.6a (macOS).
 
@@ -39,15 +40,20 @@ Codex:
 - **hardened** (the default): commands run in the `workspace-write` sandbox with no network access. When a command needs more, a reviewer model checks it instead of asking you (`approvals_reviewer = "auto_review"`). If the reviewer refuses, Codex looks for a safer way or asks you.
 - **bypass**: no sandbox (`danger-full-access`) and no approval prompts (`approval_policy = "never"`).
 
-## Claude Code and Codex settings
+Antigravity CLI (`agy`):
 
-Both apps keep machine-local state in the same file as their settings: Codex its per-project trust list, Claude its hooks and auto-mode environment. So this repo owns only the keys listed in `.chezmoitemplates/`: for each app, the base file plus the machine's profile file. `dot_claude/modify_settings.json` and `dot_codex/modify_private_config.toml` merge them into the live files and keep everything else.
+- **hardened** (the default): sessions start in `auto` mode (the CLI's default where the OS sandbox is available) with the terminal sandbox on (`enableTerminalSandbox = true`) and `toolPermission = "proceed-in-sandbox"`. Commands run in the sandbox with no network access; commands that need to leave the sandbox are evaluated automatically so safe, reversible ones proceed while irreversible actions ask. Outside `auto` mode (or on accounts where `auto` isn't available), sandboxed commands still proceed and unsandboxed ones ask; on hosts without an OS sandbox, `agy` falls back to asking before commands without changing the saved settings. Outside-workspace writes and artifact reviews stay at their defaults.
+- **bypass**: no sandbox, workspace edits auto-approved (`agentMode = "accept-edits"`), no tool approval prompts (`toolPermission = "always-proceed"`), outside-workspace file access on (`allowNonWorkspaceAccess = true`), and artifact/plan reviews skipped (`artifactReviewPolicy = "always-proceed"`).
+
+## Claude Code, Codex and Antigravity CLI settings
+
+All three apps keep machine-local state in the same file as their settings: Codex its per-project trust list and model, Claude its hooks and auto-mode environment, and Antigravity CLI its model and trusted workspaces. So this repo owns only the keys listed in `.chezmoitemplates/`: for each app, the base file plus the machine's profile file. `dot_claude/modify_settings.json`, `dot_codex/modify_private_config.toml` and `dot_gemini/antigravity-cli/modify_private_settings.json` merge them into the live files and keep everything else.
 
 - A key that holds an object (`env`, `permissions`, `sandbox`, a TOML table) is merged one level deep: the repo sets the entries it lists, and the machine keeps its other entries. Lists and single values are replaced.
-- Nothing is ever removed. An entry deleted from the repo, or set only by the profile a machine switched away from, stays on that machine until you delete it there.
+- Nothing is removed unless a template explicitly unsets it. For Claude Code and Codex, an entry deleted from the repo or set only by the profile a machine switched away from stays on that machine until you delete it there. Antigravity CLI strips keys that match its system defaults when it normalizes `settings.json` at startup, so `.chezmoitemplates/agy/` uses `null` to unset a key back to `agy`'s default—keeping profile switches clean without fighting startup normalization.
 - When the owned entries already match, the file is left byte-for-byte as it is. When one differs, the file is rewritten with its keys sorted.
-- To change an owned entry, edit it in `.chezmoitemplates/` and run `chezmoi apply`. A change to it made from inside Claude or Codex is reverted at the next apply, and `chezmoi re-add` doesn't work on these two files.
-- Both base files register the `vct-public` plugin marketplace ([vct-claude-marketplace](https://github.com/vcth4nh/vct-claude-marketplace)). Claude Code refreshes it on its own (`autoUpdate`). Codex has no automatic refresh for a configured marketplace: after the first apply, run `codex plugin marketplace upgrade` to fetch it (until then `codex plugin list` reports it as missing), and run the same command to pull later updates.
+- To change an owned entry, edit it in `.chezmoitemplates/` and run `chezmoi apply`. A change to it made from inside Claude, Codex or `agy` is reverted at the next apply, and `chezmoi re-add` doesn't work on these three files.
+- The Claude Code and Codex base files register the `vct-public` plugin marketplace ([vct-claude-marketplace](https://github.com/vcth4nh/vct-claude-marketplace)). Claude Code refreshes it on its own (`autoUpdate`). Codex has no automatic refresh for a configured marketplace: after the first apply, run `codex plugin marketplace upgrade` to fetch it (until then `codex plugin list` reports it as missing), and run the same command to pull later updates.
 
 ## kitty and ssh
 

@@ -1,0 +1,81 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Sets the repo-owned keys in ~/.gemini/antigravity-cli/settings.json: the
+  shared ones from .chezmoitemplates/agy/base.json plus the ones from this
+  machine's profile (agyProfile, chosen at `chezmoi init`). A key that holds
+  an object is merged one level deep, both when the profile goes on top of
+  base and when the result goes into the live file: only the listed entries
+  are set, and the machine keeps its other entries. A null value unsets the
+  entry so agy uses its system default without leaving a default-valued key
+  that agy would strip when normalizing settings.json at startup. Every key
+  the repo doesn't list (model, trustedWorkspaces, statusLine, gcp, anything
+  agy adds later) is machine-local and kept. When the owned entries already
+  match, the file is returned untouched.
+*/ -}}
+{{- if not (hasKey . "agyProfile") -}}
+{{-   fail "agyProfile is not set: run `chezmoi init` to choose an Antigravity CLI profile" -}}
+{{- end -}}
+{{- $owned := dict -}}
+{{- range $fragment := list "base" .agyProfile -}}
+{{-   range $key, $value := includeTemplate (printf "agy/%s.json" $fragment) $ | fromJson -}}
+{{-     $cur := index $owned $key -}}
+{{-     if and (kindIs "map" $value) (kindIs "map" $cur) -}}
+{{-       range $entry, $v := $value -}}
+{{-         $_ := set $cur $entry $v -}}
+{{-       end -}}
+{{-     else -}}
+{{-       $_ := set $owned $key $value -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- $live := dict -}}
+{{- if .chezmoi.stdin -}}
+{{-   $live = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- $changed := false -}}
+{{- range $key, $value := $owned -}}
+{{-   $cur := index $live $key -}}
+{{-   if kindIs "invalid" $value -}}
+{{-     if hasKey $live $key -}}
+{{-       $changed = true -}}
+{{-       $_ := unset $live $key -}}
+{{-     end -}}
+{{-   else if and (kindIs "map" $value) (kindIs "map" $cur) -}}
+{{-     range $entry, $v := $value -}}
+{{-       if kindIs "invalid" $v -}}
+{{-         if hasKey $cur $entry -}}
+{{-           $changed = true -}}
+{{-           $_ := unset $cur $entry -}}
+{{-         end -}}
+{{-       else if not (and (hasKey $cur $entry) (deepEqual (index $cur $entry) $v)) -}}
+{{-         $changed = true -}}
+{{-         $_ := set $cur $entry $v -}}
+{{-       end -}}
+{{-     end -}}
+{{-   else if kindIs "map" $value -}}
+{{-     $clean := dict -}}
+{{-     range $entry, $v := $value -}}
+{{-       if not (kindIs "invalid" $v) -}}
+{{-         $_ := set $clean $entry $v -}}
+{{-       end -}}
+{{-     end -}}
+{{-     if or (gt (len $clean) 0) (hasKey $live $key) -}}
+{{-       if not (and (hasKey $live $key) (deepEqual $cur $clean)) -}}
+{{-         $changed = true -}}
+{{-         if gt (len $clean) 0 -}}
+{{-           $_ := set $live $key $clean -}}
+{{-         else -}}
+{{-           $_ := unset $live $key -}}
+{{-         end -}}
+{{-       end -}}
+{{-     end -}}
+{{-   else if not (and (hasKey $live $key) (deepEqual $cur $value)) -}}
+{{-     $changed = true -}}
+{{-     $_ := set $live $key $value -}}
+{{-   end -}}
+{{- end -}}
+{{- if $changed -}}
+{{-   toPrettyJson $live -}}
+{{- else -}}
+{{-   .chezmoi.stdin -}}
+{{- end -}}

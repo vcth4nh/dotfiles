@@ -1,6 +1,7 @@
 {{- /* Asked once per machine at `chezmoi init`; `chezmoi init --prompt` asks again with the current answers as defaults. */ -}}
 {{- $claudeProfile := promptChoiceOnce . "claudeProfile" "Claude Code profile" (list "hardened" "bypass") (get . "claudeProfile" | default "hardened") -}}
 {{- $codexProfile := promptChoiceOnce . "codexProfile" "Codex profile" (list "hardened" "bypass") (get . "codexProfile" | default "hardened") -}}
+{{- $agyProfile := promptChoiceOnce . "agyProfile" "Antigravity CLI profile" (list "hardened" "bypass") (get . "agyProfile" | default "hardened") -}}
 
 # Files added with `chezmoi add --encrypt` (the ssh host list) are encrypted with age,
 # using chezmoi's built-in age. The key is not in this repo, see README.md.
@@ -13,3 +14,4 @@ encryption = "age"
 [data]
     claudeProfile = {{ $claudeProfile | quote }}
     codexProfile = {{ $codexProfile | quote }}
+    agyProfile = {{ $agyProfile | quote }}

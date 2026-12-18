@@ -1,0 +1,11 @@
+{
+  "altScreenMode": "always",
+  "notifications": true,
+  "showFeedbackSurvey": false,
+  "showTips": false,
+  "usageIndicators": [
+    "context",
+    "quota",
+    "reset"
+  ]
+}
