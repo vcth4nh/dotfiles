@@ -4,8 +4,7 @@
   "showFeedbackSurvey": false,
   "showTips": false,
   "title": {
-    "type": "command",
-    "command": "~/.gemini/antigravity-cli/title.sh"
+    "command": "jq -r '.conversation_title // \"Antigravity\"'"
   },
   "usageIndicators": [
     "context",

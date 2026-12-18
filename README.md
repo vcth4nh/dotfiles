@@ -9,7 +9,6 @@ My macOS and Linux config, managed with [chezmoi](https://www.chezmoi.io/).
 | `~/.claude/settings.json` | `.chezmoitemplates/claude/` | only the keys listed there |
 | `~/.codex/config.toml` | `.chezmoitemplates/codex/` | only the keys listed there |
 | `~/.gemini/antigravity-cli/settings.json` | `.chezmoitemplates/agy/` | only the keys listed there |
-| `~/.gemini/antigravity-cli/title.sh` | `dot_gemini/antigravity-cli/executable_title.sh` | whole file |
 | `~/.config/kitty/` | `dot_config/kitty/` | whole files, macOS only |
 | `~/.ssh/config` | `private_dot_ssh/private_config.tmpl` | whole file, macOS + Linux/Windows with the key |
 | `~/.ssh/config.d/hosts` | `private_dot_ssh/private_config.d/encrypted_private_hosts.age` | whole file, encrypted, macOS + Linux/Windows with the key |
@@ -54,7 +53,7 @@ Each app stores machine-local state in its settings file. For Codex, that includ
 - Nothing is removed unless a template explicitly unsets it. For Claude Code and Codex, an entry deleted from the repo or set only by the profile a machine switched away from stays on that machine until you delete it there. Antigravity CLI strips keys that match its system defaults when it normalizes `settings.json` at startup, so `.chezmoitemplates/agy/` uses `null` to unset a key back to `agy`'s default—keeping profile switches clean without fighting startup normalization.
 - When the owned entries already match, the file is left byte-for-byte as it is. When one differs, the file is rewritten with its keys sorted.
 - To change an owned entry, edit it in `.chezmoitemplates/` and run `chezmoi apply`. A change to it made from inside Claude, Codex or `agy` is reverted at the next apply, and `chezmoi re-add` doesn't work on these three files.
-- With `jq` installed, the [agy terminal title](https://antigravity.google/docs/cli/title/) shows the agent state and workspace folder, for example `🏃 working | dotfiles`. Without `jq`, it shows `agy` and the folder.
+- The [agy terminal title](https://antigravity.google/docs/cli/title/) uses `jq` to show the conversation title, falling back to `Antigravity` when the title is missing or null.
 
 ### Plugins
 
