@@ -1,10 +1,17 @@
+{{- /* agy runs the title command with `cmd /c` on Windows, where single quotes
+       don't quote. The Windows filter needs no quotes: path(.Antigravity)[0]
+       is the string "Antigravity". */ -}}
 {
   "altScreenMode": "always",
   "notifications": true,
   "showFeedbackSurvey": false,
   "showTips": false,
   "title": {
+{{- if eq .chezmoi.os "windows" }}
+    "command": "jq -r .conversation_title//path(.Antigravity)[0]"
+{{- else }}
     "command": "jq -r '.conversation_title // \"Antigravity\"'"
+{{- end }}
   },
   "usageIndicators": [
     "context",

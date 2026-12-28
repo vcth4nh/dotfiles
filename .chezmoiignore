@@ -8,6 +8,12 @@ README.md
 .config/kitty/**
 {{ end }}
 
+{{- /* tmux doesn't run on native Windows. */}}
+{{ if eq .chezmoi.os "windows" }}
+.config/tmux
+.config/tmux/**
+{{ end }}
+
 {{- /* ssh is managed on macOS, and on Linux (Ubuntu, Debian, Kali) and Windows once
        the age key is in place, so a machine without the key keeps its own ssh config. */}}
 {{ if not (or (eq .chezmoi.os "darwin") (and (or (eq .chezmoi.os "linux") (eq .chezmoi.os "windows")) $hasKey)) }}

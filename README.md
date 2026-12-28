@@ -1,10 +1,10 @@
 # dotfiles
 
-My macOS and Linux config, managed with [chezmoi](https://www.chezmoi.io/).
+My macOS, Linux and Windows config, managed with [chezmoi](https://www.chezmoi.io/).
 
 | Target | Source | Managed |
 |---|---|---|
-| `~/.config/tmux/tmux.conf` | `dot_config/tmux/tmux.conf` | whole file |
+| `~/.config/tmux/tmux.conf` | `dot_config/tmux/tmux.conf` | whole file, macOS + Linux |
 | `~/.config/ccstatusline/settings.json` | `dot_config/ccstatusline/settings.json` | whole file |
 | `~/.claude/settings.json` | `.chezmoitemplates/claude/` | only the keys listed there |
 | `~/.codex/config.toml` | `.chezmoitemplates/codex/` | only the keys listed there |
@@ -20,7 +20,7 @@ mise use -g chezmoi
 chezmoi init --apply vcth4nh
 ```
 
-Without mise: `sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply vcth4nh`
+Without mise, on macOS or Linux: `sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply vcth4nh`
 
 `chezmoi init` asks which [profile](#profiles) this machine gets for Claude Code, Codex and Antigravity CLI (`agy`). To skip the questions, add `--promptChoice "Claude Code profile=bypass" --promptChoice "Codex profile=bypass" --promptChoice "Antigravity CLI profile=bypass"` (or `=hardened`). To switch later, run `chezmoi init --prompt` (the current answers are the defaults), then `chezmoi apply`.
 
@@ -32,7 +32,7 @@ The hardened profiles keep an agent from breaking something by accident; they ar
 
 Claude Code:
 
-- **hardened** (the default): sessions start in auto mode and shell commands run in the sandbox. A command that has to leave the sandbox goes through auto mode's checks like any other action. On Linux the sandbox needs `bubblewrap` and `socat` (`sudo apt-get install bubblewrap socat`), plus an AppArmor profile for `bwrap` on Ubuntu 24.04 and later ([steps](https://code.claude.com/docs/en/sandboxing#set-up-linux-and-wsl2)). Without them, commands run outside the sandbox, still checked by auto mode.
+- **hardened** (the default): sessions start in auto mode and shell commands run in the sandbox. A command that has to leave the sandbox goes through auto mode's checks like any other action. On Linux the sandbox needs `bubblewrap` and `socat` (`sudo apt-get install bubblewrap socat`), plus an AppArmor profile for `bwrap` on Ubuntu 24.04 and later ([steps](https://code.claude.com/docs/en/sandboxing#set-up-linux-and-wsl2)). Without them, commands run outside the sandbox, still checked by auto mode. The same happens on native Windows, where Claude Code has no sandbox; WSL2 is set up like Linux.
 - **bypass**: sessions start in bypassPermissions mode, without the confirmation dialog, and the sandbox is off. Claude Code refuses this mode when it runs as root or under sudo.
 
 Codex:
@@ -42,7 +42,7 @@ Codex:
 
 Antigravity CLI (`agy`):
 
-- **hardened** (the default): sessions start in `auto` mode (the CLI's default where the OS sandbox is available) with the terminal sandbox on (`enableTerminalSandbox = true`) and `toolPermission = "proceed-in-sandbox"`. Commands run in the sandbox with no network access; commands that need to leave the sandbox are evaluated automatically so safe, reversible ones proceed while irreversible actions ask. Outside `auto` mode (or on accounts where `auto` isn't available), sandboxed commands still proceed and unsandboxed ones ask; on hosts without an OS sandbox, `agy` falls back to asking before commands without changing the saved settings. Outside-workspace writes and artifact reviews stay at their defaults.
+- **hardened** (the default): sessions start in `auto` mode (the CLI's default where the OS sandbox is available) with the terminal sandbox on (`enableTerminalSandbox = true`) and `toolPermission = "proceed-in-sandbox"`. Commands run in the sandbox with no network access; commands that need to leave the sandbox are evaluated automatically so safe, reversible ones proceed while irreversible actions ask. Outside `auto` mode (or on accounts where `auto` isn't available), sandboxed commands still proceed and unsandboxed ones ask; on hosts without an OS sandbox (on Windows it needs [11 24H2 with the August 2026 update](https://antigravity.google/docs/cli/sandbox) or later), `agy` falls back to asking before commands without changing the saved settings. Outside-workspace writes and artifact reviews stay at their defaults.
 - **bypass**: no sandbox, workspace edits auto-approved (`agentMode = "accept-edits"`), no tool approval prompts (`toolPermission = "always-proceed"`), outside-workspace file access on (`allowNonWorkspaceAccess = true`), and artifact/plan reviews skipped (`artifactReviewPolicy = "always-proceed"`).
 
 ## Claude Code, Codex and Antigravity CLI settings
